@@ -1432,7 +1432,7 @@
         setupSyncHidden();
       }
     }
-    setupRenderShortcuts(); setupStopsNote();
+    setupRenderShortcuts(); setupStopsNote(); renderThoughtSetup(); /* v62 */
     setTimeout(function () {
       tryLocate({ status: $('loc-status'), city: $('in-city'), onceKey: 'setup',
         onFound: function (city) {
@@ -1617,6 +1617,18 @@
       }
     } catch (e) {}
     tripCardSent = false;
+    /* v62: a thought typed at setup rides with this trip only. Blank means
+       no prediction — nothing is forced, nothing is invented. */
+    try {
+      var thIn = $('in-thought');
+      var thText = thIn ? thIn.value.trim().slice(0, 140) : '';
+      if (thText) {
+        var thFear = $('in-thought-fear') ? parseInt($('in-thought-fear').value, 10) : 5;
+        if (isNaN(thFear)) { thFear = 5; }
+        thFear = Math.max(0, Math.min(10, thFear));
+        store('iht_pending_prediction', JSON.stringify({ thought: thText, fear: thFear }));
+      } else { clearPendingPrediction(); }
+    } catch (e) {}
     tripActive = true;
     applyTheme(); // ride city can differ from home base (hello, Italy)
     var route = (trip.city ? trip.city + ' · ' : '') + (trip.line ? trip.line + ' \u2192 ' : '') + (trip.dest ? trip.dest : 'On your way');
@@ -1839,8 +1851,70 @@
     $all('#reflect-triggers .chip').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
     $('in-reflect').value = '';
     reflectAfter = null; reflectTools = []; reflectTriggers = [];
+    renderThoughtCompare(); /* v62: prediction vs reality, only when one was set */
     go('screen-reflect');
   });
+
+  /* ---------- v62: "What your brain said would happen" — the thought record.
+       Calm time only, entirely on-device, no scores/streaks/grades. At trip
+       setup the rider may name the scary thought + how scary it feels (0-10);
+       starting the trip stores it as one tiny key (iht_pending_prediction).
+       After the ride, reflection asks what actually happened and saves both
+       sides on the journal entry (entry.prediction = {thought, fear, actual}).
+       Before the next ride, setup reads back the most recent completed
+       record: "Last time you thought ... What happened: ..." — the rider's
+       own evidence, not a grade. The panic flow never sees any of it. */
+  function readPendingPrediction() {
+    try {
+      var p = readJSON('iht_pending_prediction', null);
+      return (p && typeof p.thought === 'string' && p.thought) ? p : null;
+    } catch (e) { return null; }
+  }
+  function clearPendingPrediction() { try { localStorage.removeItem('iht_pending_prediction'); } catch (e) {} }
+  function lastThoughtRecord() {
+    var log = readJSON('iht_journal', []);
+    for (var i = log.length - 1; i >= 0; i--) {
+      var pr = log[i] && log[i].prediction;
+      if (pr && pr.thought && pr.actual) { return pr; }
+    }
+    return null;
+  }
+  function renderThoughtSetup() {
+    var rb = $('thought-readback'), rbt = $('thought-readback-text');
+    var rec = lastThoughtRecord();
+    if (rb && rbt) {
+      if (rec) {
+        rbt.innerHTML = '';
+        rbt.appendChild(document.createTextNode('Last time you thought \u201C' + rec.thought + '\u201D. What happened: '));
+        var s = document.createElement('strong'); s.textContent = rec.actual;
+        rbt.appendChild(s); rbt.appendChild(document.createTextNode('.'));
+        rb.hidden = false;
+      } else { rb.hidden = true; }
+    }
+    var tin = $('in-thought'); if (tin) { tin.value = ''; }
+    var fr = $('in-thought-fear'); if (fr) { fr.value = '5'; renderThoughtFear(); }
+  }
+  function renderThoughtFear() {
+    var fr = $('in-thought-fear'), val = $('thought-fear-val');
+    if (fr && val) { val.textContent = fr.value + ' / 10'; }
+  }
+  (function () {
+    var fr = $('in-thought-fear');
+    if (fr) { fr.addEventListener('input', function () { tick(); renderThoughtFear(); }); }
+  })();
+  function renderThoughtCompare() {
+    var box = $('thought-compare'), txt = $('thought-compare-text'), actual = $('in-thought-actual');
+    var p = readPendingPrediction();
+    if (!box || !txt) { return; }
+    if (!p) { box.hidden = true; return; }
+    txt.innerHTML = '';
+    txt.appendChild(document.createTextNode('Before the ride you thought: \u201C' + p.thought + '\u201D'));
+    if (typeof p.fear === 'number') {
+      txt.appendChild(document.createTextNode(' \u2014 it felt ' + p.fear + '/10 scary.'));
+    } else { txt.appendChild(document.createTextNode('.')); }
+    if (actual) { actual.value = ''; }
+    box.hidden = false;
+  }
 
   /* ---------- post-ride reflection (private, on-device, no scores) ---------- */
   var reflectAfter = null, reflectTools = [];
@@ -1900,8 +1974,20 @@
     var wasCalmer = reflectAfter === 'calmer';
     try {
       var log = readJSON('iht_journal', []);
-      log.push({ t: new Date().toISOString(), before: checkinFeel, after: reflectAfter, tools: reflectTools.slice(), triggers: reflectTriggers.slice(), note: $('in-reflect').value.trim().slice(0, 280) });
+      var entry = { t: new Date().toISOString(), before: checkinFeel, after: reflectAfter, tools: reflectTools.slice(), triggers: reflectTriggers.slice(), note: $('in-reflect').value.trim().slice(0, 280) };
+      /* v62: the prediction rides into the journal with what actually
+         happened (or null when the rider left it blank — the thought is
+         still theirs to test next time). The pending key is cleared either
+         way: one prediction belongs to one ride. */
+      var pend = readPendingPrediction();
+      if (pend) {
+        var actEl = $('in-thought-actual');
+        var act = actEl ? actEl.value.trim().slice(0, 140) : '';
+        entry.prediction = { thought: pend.thought, fear: pend.fear, actual: act || null };
+      }
+      log.push(entry);
       store('iht_journal', JSON.stringify(log.slice(-100)));
+      clearPendingPrediction();
     } catch (e) {}
     try { store('iht_trips', String((parseInt(read('iht_trips') || '0', 10) || 0) + 1)); } catch (e) {}
     checkinFeel = null; reflectAfter = null; reflectTools = []; reflectTriggers = [];
@@ -1948,6 +2034,16 @@
           tg.textContent = 'What was happening: ' + tgLabels.join(', ');
           d.appendChild(tg);
         }
+      }
+      /* v62: the thought record, side by side — what the brain said vs what
+         actually happened. Shown only when the ride recorded a prediction;
+         the "what happened" half only when the rider wrote it. */
+      if (e.prediction && e.prediction.thought) {
+        var th = document.createElement('div'); th.className = 'htools';
+        th.textContent = 'You thought: \u201C' + e.prediction.thought + '\u201D'
+          + (typeof e.prediction.fear === 'number' ? ' (' + e.prediction.fear + '/10 scary)' : '')
+          + (e.prediction.actual ? ' \u2014 what happened: ' + e.prediction.actual : '');
+        d.appendChild(th);
       }
       if (e.note) {
         var n = document.createElement('div'); n.className = 'hnote';

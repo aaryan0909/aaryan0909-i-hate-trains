@@ -14,7 +14,7 @@
 .tool-ic svg, .po-ic svg { width: var(--v39-icon); height: var(--v39-icon); flex: none;
   stroke: currentColor; fill: none; stroke-width: var(--v39-stroke);
   stroke-linecap: round; stroke-linejoin: round; }
-.po-hero .po-ic svg { width: 30px; height: 30px; }
+.po-hero .po-ic svg { width: 38px; height: 38px; } /* v61: glyph scales with the 80px hero disc (was 30px on 64px) */
 /* Focus: every interactive control gets the same visible ring. */
 .btn:focus-visible, .tool:focus-visible, .panicopt:focus-visible, .backlink:focus-visible,
 .linklike:focus-visible, .feelbtn:focus-visible, .check:focus-visible, .pchip:focus-visible,

@@ -298,6 +298,18 @@ function tryControl(boot, el) {
       el.dispatchEvent(new w.Event('input', { bubbles: true }));
       el.dispatchEvent(new w.Event('change', { bubbles: true }));
       if (cssId) performed = [{ set: cssId, value: el.value }];
+    } else if (el.tagName === 'INPUT' && el.type === 'range') {
+      /* v62: a slider is dragged, not clicked — jsdom's click never moves
+         one, so probe it the way a rider uses it: step the value and fire
+         input/change. (Same harness-artifact class as the v59 already-selected
+         chips: verified by hand, fixed in the harness, not the app.) */
+      el.focus();
+      const cur = parseFloat(el.value || '0');
+      const mx = parseFloat(el.max || '10'), mn = parseFloat(el.min || '0');
+      el.value = String(cur >= mx ? mn : cur + 1);
+      el.dispatchEvent(new w.Event('input', { bubbles: true }));
+      el.dispatchEvent(new w.Event('change', { bubbles: true }));
+      if (cssId) performed = [{ set: cssId, value: el.value }];
     } else if (el.tagName === 'TEXTAREA') {
       el.focus();
       el.value = el.value ? el.value + ' x' : 'test note';

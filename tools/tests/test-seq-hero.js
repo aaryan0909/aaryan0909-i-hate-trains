@@ -44,8 +44,8 @@ ok(/\.po-seq\s*\{[^}]*border-color:\s*rgba\(232,184,111/.test(css), 'po-seq uses
 ok(css.includes('#btn-panic-seq.linklike .po-ic'), 'linklike-state guard hides the card icon until promotion');
 
 console.log('version markers:');
-ok(html.includes('version 57'), 'About reads version 57');
-ok(/var CACHE = 'iht-v57'/.test(sw), 'sw.js cache is iht-v57');
+ok(html.includes('version 61'), 'About reads version 61');
+ok(/var CACHE = 'iht-v61'/.test(sw), 'sw.js cache is iht-v61');
 
 /* Live boot check: hero follows the saved sequence, guide stays launchable. */
 function build(url, onboarded, seedSeq) {

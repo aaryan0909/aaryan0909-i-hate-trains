@@ -617,6 +617,26 @@
         <button class="flowchip" type="button" id="btn-save-work">Save as Work</button>
       </div>
       <button class="check rise d4" id="set-stopheads-quiet" aria-pressed="false"><span class="box" aria-hidden="true"></span><span><strong>Quiet stop alerts</strong><em>Pet pulse, screen flash, and a gentle sound when your stop is near. For crowded trains.</em></span></button>
+      <!-- v62: thought record — the prediction is optional and calm-time only.
+           The read-back strip shows only when a past ride recorded both a
+           thought and what actually happened. -->
+      <div class="thought-readback rise d3" id="thought-readback" hidden>
+        <p class="body" id="thought-readback-text"></p>
+      </div>
+      <div class="thought-card rise d3" id="thought-card">
+        <p class="body">What is your brain saying might happen? <em>(optional)</em></p>
+        <label class="field">The thought, in a few words
+          <input id="in-thought" type="text" inputmode="text" autocomplete="off" placeholder="e.g. I’ll be trapped in the tunnel">
+        </label>
+        <div class="thought-fear">
+          <p class="body">How scary does that feel right now?</p>
+          <div class="thought-fear-row">
+            <input id="in-thought-fear" type="range" min="0" max="10" step="1" value="5" aria-label="How scary, 0 to 10">
+            <span class="thought-fear-val" id="thought-fear-val">5 / 10</span>
+          </div>
+        </div>
+        <p class="fineprint">After the ride, you’ll be asked what actually happened — so you can see the thought next to the truth. Nothing leaves this phone.</p>
+      </div>
       <button class="btn calm big rise d4" id="btn-start-trip">Start trip</button>
       <button class="linklike quiet rise d4" id="btn-platform-start" data-go="screen-platform">Waiting on the platform? One slow minute</button>
       <button class="linklike quiet rise d4" id="btn-share-card">Send a trip card to someone you trust</button>
@@ -728,6 +748,15 @@
       <div class="chipgrid rise d3" id="reflect-tools"></div>
       <p class="body rise d3">What was happening on the ride? <em>(optional)</em></p>
       <div class="chipgrid rise d3" id="reflect-triggers"></div>
+      <!-- v62: thought record — shown only when this ride started with a
+           prediction. The rider writes what actually happened; the journal
+           keeps thought and reality side by side. -->
+      <div id="thought-compare" hidden>
+        <p class="body rise d3" id="thought-compare-text"></p>
+        <label class="field rise d3">What actually happened? <em>(optional)</em>
+          <input id="in-thought-actual" type="text" inputmode="text" autocomplete="off" placeholder="e.g. Nothing — I got off at my stop">
+        </label>
+      </div>
       <label class="field rise d3">One line, if you want
         <input id="in-reflect" type="text" inputmode="text" autocomplete="off" placeholder="Optional. Just for you.">
       </label>
@@ -1197,7 +1226,7 @@
       <button class="linklike quiet rise d4" id="btn-replay-coach">Replay the helpful hints</button>
       <button class="linklike quiet rise d4" id="btn-replay-setup">Replay setup</button>
       <p class="fineprint rise d4" id="setup-version-note"></p>
-      <p class="fineprint rise d4" id="app-version">version 60</p>
+      <p class="fineprint rise d4" id="app-version">version 62</p>
     </div>
   </section>
 

@@ -25,8 +25,10 @@
    v57: "Your sequence leads" — installed phones must re-cache app.js/index.html.
    v58: "I'm off the train" arrival text — installed phones must re-cache app.js/index.html.
    v59: dead-button audit fixes — pocket crash, orphaned non-breath screen, missing toolkit featured row, TriMap chooser pick wiped by setupOnLine.
-   v60: "The ten-minute clock" — installed phones must re-cache index.html/styles.css + new clock.js. */
-var CACHE = 'iht-v60';
+   v60: "The ten-minute clock" — installed phones must re-cache index.html/styles.css + new clock.js.
+   v61: panic hero dominance — installed phones must re-cache index.html/styles.css + v39-design.css.
+   v62: thought record — installed phones must re-cache index.html/styles.css + app.js. */
+var CACHE = 'iht-v62';
 var ASSETS = [
   './',
   'index.html',

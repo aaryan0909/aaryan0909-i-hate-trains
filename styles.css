@@ -539,12 +539,24 @@ body[data-theme="tokyo"] #screen-home, body[data-theme="tokyo"] #screen-ob1, bod
 /* v57 guard: the sequence button carries its card markup at all times, but in its quiet-link
    state (nothing saved yet) it must read as plain text — the icon stays hidden until promotion. */
 #btn-panic-seq.linklike .po-ic { display: none; }
-/* v29 panic hero: the eyes-free rescue takes the dominant first slot above the fold — larger,
-   quiet divider "other ways" keeps Breathe > Ground > Cute as the calm secondary row */
-.po-hero { min-height: 116px; border-radius: 26px; padding: 22px; border-width: 2px; margin-bottom: 20px; }
-.po-hero .po-ic { flex: 0 0 64px; width: 64px; height: 64px; font-size: 30px; }
-.po-hero .po-tx strong { font-size: 23px; }
+/* v29 panic hero: the eyes-free rescue takes the dominant first slot above the fold.
+   v61: the hero is the ONE obvious button — 160px tall, full-bleed fill, 80px icon,
+   26px title — and the tool cards go quiet (76px single-line rows, below), so a
+   rider in tunnel vision lands on the hero first. Same treatment for the saved-
+   sequence hero (amber fill); the guide falls to a quiet secondary when it leads. */
+.po-hero { min-height: 160px; border-radius: 26px; padding: 22px; border-width: 2px; margin-bottom: 20px; }
+.po-hero .po-ic { flex: 0 0 80px; width: 80px; height: 80px; font-size: 30px; }
+.po-hero .po-tx strong { font-size: 26px; }
 .po-hero .po-tx em { font-size: 15px; }
+/* v61 full-bleed hero fills: solid near-black for the guide, warm amber-dark for
+   the saved-sequence hero (its v57 amber identity, deepened). */
+.po-guide.po-hero { background: #0a0c12; border-color: rgba(169,182,232,.55); }
+.po-seq.po-hero { background: linear-gradient(180deg, #2b1f0d, #1c1408); border-color: rgba(232,184,111,.8); }
+/* v61 quiet tool cards: whatever is not the hero on the panic screen reads as a
+   calm secondary row — 76px, smaller disc, one-line title. */
+#screen-panic .panicopt:not(.po-hero) { min-height: 76px; padding: 12px 16px; gap: 14px; margin: 8px 0; }
+#screen-panic .panicopt:not(.po-hero) .po-ic { flex: 0 0 44px; width: 44px; height: 44px; }
+#screen-panic .panicopt:not(.po-hero) .po-tx strong { font-size: 18px; }
 .po-quiet { margin: 4px 0 2px; text-align: center; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--dim); opacity: .7; }
 
 /* ============ v10: the pet ============ */
@@ -1038,3 +1050,26 @@ body.stopflash #app { animation: stopflash .9s ease; }
   .platform-petwrap { transition: none; }
   .platform-ind.playing::before { animation: none; }
 }
+
+/* v62 — thought record: a quiet card on ride setup, a read-back strip above
+   it, and the prediction-vs-reality card on the reflection screen. Calm-time
+   only; the panic flow never sees any of it. No animation. */
+.thought-card, .thought-readback {
+  background: var(--surface); border: 1.5px solid var(--line);
+  border-radius: var(--radius); padding: 16px 18px; margin: 0 0 22px;
+}
+.thought-card .body, .thought-readback .body { margin: 0 0 12px; }
+.thought-readback .body { margin: 0; }
+.thought-readback .body strong { color: var(--ink); }
+.thought-card .field { margin-bottom: 14px; }
+.thought-card .fineprint { margin: 10px 0 0; }
+.thought-fear .body { margin: 0 0 4px; }
+.thought-fear-row { display: flex; align-items: center; gap: 14px; }
+.thought-fear-row input[type=range] {
+  flex: 1; min-width: 0; accent-color: var(--calm);
+  background: transparent; border: none; padding: 0; margin: 0;
+  min-height: 44px; /* a real touch target for a shaking hand */
+}
+.thought-fear-val { font-size: 15px; color: var(--ink); white-space: nowrap; }
+#thought-compare .body { margin-bottom: 12px; }
+#thought-compare .body strong { color: var(--ink); }
